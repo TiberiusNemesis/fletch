@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { QuiverApiError, QuiverClient, type QuiverResponseMetadata, type QuiverSuccess } from "./client.ts";
+import { QuiverApiError, type QuiverClient, type QuiverResponseMetadata, type QuiverSuccess } from "./client.ts";
 import pkg from "../package.json";
 import {
   animateSvgSchema,

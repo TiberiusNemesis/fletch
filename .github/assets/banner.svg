@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" role="img" aria-label="fletch">
+  <title>fletch</title>
   <rect width="1280" height="320" rx="28" fill="#2563eb"/>
   <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round">
     <path d="M300 404 L1240 -84" stroke-opacity="0.08" stroke-width="2"/>
