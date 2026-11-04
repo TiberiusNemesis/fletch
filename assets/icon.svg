@@ -1,4 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="14" fill="#2563eb"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" fill="#ffffff">QA</text>
+  <g transform="rotate(-45 32 32)">
+    <line x1="10" y1="32" x2="50" y2="32" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+    <path d="M47 26 L56 32 L47 38 Z" fill="#ffffff"/>
+    <path d="M22 31 L16 23 L9 23 L14 31 Z" fill="#ffffff"/>
+    <path d="M22 33 L16 41 L9 41 L14 33 Z" fill="#ffffff"/>
+  </g>
 </svg>

@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { QuiverApiError, QuiverClient, type QuiverResponseMetadata, type QuiverSuccess } from "./client.js";
+import { QuiverApiError, QuiverClient, type QuiverResponseMetadata, type QuiverSuccess } from "./client.ts";
+import pkg from "../package.json";
 import {
   animateSvgSchema,
   createOpenResponseSchema,
@@ -10,7 +11,7 @@ import {
   getOrganizationBalanceSchema,
   listModelsSchema,
   vectorizeSvgSchema,
-} from "./schemas.js";
+} from "./schemas.ts";
 
 const SERVER_INSTRUCTIONS = `QuiverAI API Platform integration authenticated with an API key, not QuiverAI App OAuth.
 Use list_models before selecting a model and check supported_operations, supported_sampling_parameters, and billing.
@@ -70,7 +71,7 @@ export function createQuiverServer(options: QuiverServerOptions): McpServer {
   const { client } = options;
   const adminClient = options.adminClient ?? client;
   const server = new McpServer(
-    { name: "quiver-api-mcp", version: "0.1.0" },
+    { name: pkg.name, version: pkg.version },
     { instructions: SERVER_INSTRUCTIONS },
   );
 

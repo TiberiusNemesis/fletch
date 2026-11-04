@@ -1,8 +1,8 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { QuiverClient, DEFAULT_QUIVERAI_BASE_URL, DEFAULT_TIMEOUT_MS } from "./client.js";
-import { createQuiverServer } from "./server.js";
+import { QuiverClient, DEFAULT_QUIVERAI_BASE_URL, DEFAULT_TIMEOUT_MS } from "./client.ts";
+import { createQuiverServer } from "./server.ts";
 
 function requiredEnvironment(name: string): string {
   const value = process.env[name];
@@ -36,7 +36,7 @@ async function main(): Promise<void> {
   const server = createQuiverServer({ client, ...(adminClient ? { adminClient } : {}) });
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error("QuiverAI API MCP server running on stdio.");
+  console.error("fletch is running on stdio.");
 }
 
 main().catch((error: unknown) => {

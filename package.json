@@ -1,46 +1,38 @@
 {
-  "name": "quiver-api-mcp",
+  "name": "fletch",
   "version": "0.1.0",
-  "description": "A local Model Context Protocol server for the QuiverAI API using API-key authentication.",
+  "description": "A local MCP server for the QuiverAI API, authenticated with an API key.",
   "type": "module",
+  "private": true,
+  "license": "MIT",
   "bin": {
-    "quiver-api-mcp": "dist/index.js"
+    "fletch": "src/index.ts"
   },
-  "main": "dist/index.js",
   "exports": {
-    "./client": "./dist/client.js",
-    "./server": "./dist/server.js"
+    "./client": "./src/client.ts",
+    "./server": "./src/server.ts"
   },
-  "files": [
-    "dist",
-    "README.md",
-    "assets/icon.svg"
-  ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "start": "node dist/index.js",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "npm run build && node --test test/*.test.mjs",
-    "check": "npm run typecheck && npm test",
-    "check:api": "npm run build && node scripts/check-api.mjs"
+    "start": "bun src/index.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "check": "bun run lint && bun run typecheck && bun test",
+    "check:api": "bun scripts/check-api.ts"
   },
   "engines": {
-    "node": ">=22"
+    "bun": ">=1.4"
   },
-  "keywords": [
-    "quiverai",
-    "mcp",
-    "model-context-protocol",
-    "svg"
-  ],
-  "license": "MIT",
-  "private": true,
+  "keywords": ["quiverai", "mcp", "model-context-protocol", "svg"],
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
-    "zod": "^4.6.7"
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^22.20.5",
-    "typescript": "^5.9.3"
+    "@eslint/js": "^10.0.1",
+    "@types/bun": "^1.4.4",
+    "eslint": "^10.14.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.72.1"
   }
 }
