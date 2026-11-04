@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import pkg from "../package.json";
 
 export const DEFAULT_QUIVERAI_BASE_URL = "https://api.quiver.ai/v1";
 export const DEFAULT_TIMEOUT_MS = 300_000;
@@ -134,7 +134,7 @@ export class QuiverClient {
     path: string,
     options: { method: "GET" | "POST"; body?: RequestBody; signal?: AbortSignal | undefined },
   ): Promise<QuiverSuccess> {
-    const traceId = randomUUID();
+    const traceId = crypto.randomUUID();
     const timeoutSignal = AbortSignal.timeout(this.#timeoutMs);
     const signal = options.signal
       ? AbortSignal.any([options.signal, timeoutSignal])
@@ -148,7 +148,7 @@ export class QuiverClient {
           Authorization: `Bearer ${this.#apiKey}`,
           Accept: "application/json",
           ...(options.body ? { "Content-Type": "application/json" } : {}),
-          "User-Agent": "quiver-api-mcp/0.1.0",
+          "User-Agent": `${pkg.name}/${pkg.version}`,
           "x-trace-id": traceId,
         },
         ...(options.body ? { body: JSON.stringify(options.body) } : {}),

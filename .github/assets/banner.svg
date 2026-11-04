@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" role="img" aria-label="fletch">
+  <rect width="1280" height="320" rx="28" fill="#2563eb"/>
+  <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M300 404 L1240 -84" stroke-opacity="0.08" stroke-width="2"/>
+    <path d="M60 404 L1000 -84" stroke-opacity="0.06" stroke-width="2"/>
+  </g>
+  <text x="96" y="168" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="112" font-weight="600" fill="#ffffff">fletch</text>
+  <text x="100" y="226" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="30" fill="#dbeafe">QuiverAI's API, as an MCP server</text>
+  <g transform="translate(560 168)">
+    <line x1="80" y1="0" x2="560" y2="0" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+    <path d="M548 -26 L612 0 L548 26 Z" fill="#ffffff"/>
+    <path d="M196 -4 L144 -52 L84 -52 L124 -4 Z" fill="#ffffff"/>
+    <path d="M196 4 L144 52 L84 52 L124 4 Z" fill="#ffffff"/>
+    <path d="M120 -4 L76 -40 L36 -40 L68 -4 Z" fill="#bfdbfe"/>
+    <path d="M120 4 L76 40 L36 40 L68 4 Z" fill="#bfdbfe"/>
+  </g>
+</svg>
