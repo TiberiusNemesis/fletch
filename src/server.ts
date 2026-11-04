@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { QuiverApiError, type QuiverClient, type QuiverResponseMetadata, type QuiverSuccess } from "./client.ts";
 import pkg from "../package.json";
+import { QuiverApiError, type QuiverClient, type QuiverResponseMetadata, type QuiverSuccess } from "./client.ts";
 import {
   animateSvgSchema,
   createOpenResponseSchema,
@@ -70,10 +70,7 @@ export interface QuiverServerOptions {
 export function createQuiverServer(options: QuiverServerOptions): McpServer {
   const { client } = options;
   const adminClient = options.adminClient ?? client;
-  const server = new McpServer(
-    { name: pkg.name, version: pkg.version },
-    { instructions: SERVER_INSTRUCTIONS },
-  );
+  const server = new McpServer({ name: pkg.name, version: pkg.version }, { instructions: SERVER_INSTRUCTIONS });
 
   server.registerTool(
     "list_models",
@@ -107,8 +104,7 @@ export function createQuiverServer(options: QuiverServerOptions): McpServer {
       inputSchema: generateSvgSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
-    async (args, extra) =>
-      runTool(() => client.generateSvg({ ...args, stream: false }, extra.signal)),
+    async (args, extra) => runTool(() => client.generateSvg({ ...args, stream: false }, extra.signal)),
   );
 
   server.registerTool(
@@ -120,8 +116,7 @@ export function createQuiverServer(options: QuiverServerOptions): McpServer {
       inputSchema: vectorizeSvgSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
-    async (args, extra) =>
-      runTool(() => client.vectorizeSvg({ ...args, stream: false }, extra.signal)),
+    async (args, extra) => runTool(() => client.vectorizeSvg({ ...args, stream: false }, extra.signal)),
   );
 
   server.registerTool(
@@ -150,8 +145,7 @@ export function createQuiverServer(options: QuiverServerOptions): McpServer {
       inputSchema: animateSvgSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
-    async (args, extra) =>
-      runTool(() => client.animateSvg({ ...args, stream: false }, extra.signal)),
+    async (args, extra) => runTool(() => client.animateSvg({ ...args, stream: false }, extra.signal)),
   );
 
   server.registerTool(
@@ -164,9 +158,7 @@ export function createQuiverServer(options: QuiverServerOptions): McpServer {
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     async ({ request }, extra) =>
-      runTool(() =>
-        client.createOpenResponse({ ...request, stream: false, store: false }, extra.signal),
-      ),
+      runTool(() => client.createOpenResponse({ ...request, stream: false, store: false }, extra.signal)),
   );
 
   server.registerTool(

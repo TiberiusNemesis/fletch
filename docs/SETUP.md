@@ -66,12 +66,12 @@ Config locations vary. Cursor and Claude Desktop use this `mcpServers` shape. VS
 
 ## Configuration
 
-| Variable | Required | Default | Description |
-| --- | --- | --- | --- |
-| `QUIVERAI_API_KEY` | Yes | — | Project API key for catalog and inference endpoints. |
-| `QUIVERAI_ADMIN_API_KEY` | No | Falls back to the project key | Organization admin key with `billing_read` or `*`, for `get_organization_balance`. |
-| `QUIVERAI_BASE_URL` | No | `https://api.quiver.ai/v1` | API base URL, mostly for testing. |
-| `QUIVERAI_TIMEOUT_MS` | No | `300000` | Request timeout in ms, a positive integer (five minutes by default). |
+| Variable                 | Required | Default                       | Description                                                                        |
+| ------------------------ | -------- | ----------------------------- | ---------------------------------------------------------------------------------- |
+| `QUIVERAI_API_KEY`       | Yes      | —                             | Project API key for catalog and inference endpoints.                               |
+| `QUIVERAI_ADMIN_API_KEY` | No       | Falls back to the project key | Organization admin key with `billing_read` or `*`, for `get_organization_balance`. |
+| `QUIVERAI_BASE_URL`      | No       | `https://api.quiver.ai/v1`    | API base URL, mostly for testing.                                                  |
+| `QUIVERAI_TIMEOUT_MS`    | No       | `300000`                      | Request timeout in ms, a positive integer (five minutes by default).               |
 
 Admin keys can't run inference, and a project key's `*` scope doesn't include organization permissions. Keep the two separate.
 

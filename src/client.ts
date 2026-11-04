@@ -136,9 +136,7 @@ export class QuiverClient {
   ): Promise<QuiverSuccess> {
     const traceId = crypto.randomUUID();
     const timeoutSignal = AbortSignal.timeout(this.#timeoutMs);
-    const signal = options.signal
-      ? AbortSignal.any([options.signal, timeoutSignal])
-      : timeoutSignal;
+    const signal = options.signal ? AbortSignal.any([options.signal, timeoutSignal]) : timeoutSignal;
 
     let response: Response;
     try {
@@ -189,9 +187,7 @@ export class QuiverClient {
     if (!response.ok) {
       const envelope = isRecord(responseBody) ? responseBody : {};
       const fallbackMessage = responseText.trim() || response.statusText || "Request failed.";
-      const retryAfter =
-        numberField(envelope, "retry_after") ??
-        optionalNumberHeader(response.headers, "retry-after");
+      const retryAfter = numberField(envelope, "retry_after") ?? optionalNumberHeader(response.headers, "retry-after");
       const param = stringField(envelope, "param");
       const error = new QuiverApiError({
         status: response.status,
