@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { QuiverClient, DEFAULT_QUIVERAI_BASE_URL, DEFAULT_TIMEOUT_MS } from "./client.ts";
+import { DEFAULT_QUIVERAI_BASE_URL, DEFAULT_TIMEOUT_MS, QuiverClient } from "./client.ts";
 import { createQuiverServer } from "./server.ts";
 
 function requiredEnvironment(name: string): string {
@@ -29,9 +29,7 @@ async function main(): Promise<void> {
     ...common,
   });
   const adminKey = process.env.QUIVERAI_ADMIN_API_KEY;
-  const adminClient = adminKey?.trim()
-    ? new QuiverClient({ apiKey: adminKey, ...common })
-    : undefined;
+  const adminClient = adminKey?.trim() ? new QuiverClient({ apiKey: adminKey, ...common }) : undefined;
 
   const server = createQuiverServer({ client, ...(adminClient ? { adminClient } : {}) });
   const transport = new StdioServerTransport();

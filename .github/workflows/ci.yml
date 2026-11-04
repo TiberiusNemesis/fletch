@@ -17,6 +17,6 @@ jobs:
         with:
           bun-version: 1.4.2
       - run: bun install --frozen-lockfile
-      - run: bun run lint
+      - run: bunx biome ci .
       - run: bun run typecheck
       - run: bun test

@@ -3,7 +3,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import type { Server } from "bun";
 import pkg from "../package.json";
-import { TOOL_NAMES, jsonResponse } from "./helpers.ts";
+import { jsonResponse, TOOL_NAMES } from "./helpers.ts";
 
 const entry = new URL("../src/index.ts", import.meta.url).pathname;
 let fakeApi: Server<undefined>;

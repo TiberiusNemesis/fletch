@@ -37,20 +37,13 @@ const viewBox = z.object({
   width: z.number().positive(),
 });
 
-const attributes = z
-  .object({ viewBox: viewBox.nullable().optional() })
-  .nullable()
-  .optional();
+const attributes = z.object({ viewBox: viewBox.nullable().optional() }).nullable().optional();
 
 const imageReference = z.union([
   z.object({ url: z.string().url().describe("Public HTTP(S) image URL.") }).strict(),
   z
     .object({
-      base64: z
-        .string()
-        .min(1)
-        .max(16_777_216)
-        .describe("Raw base64 image data, without a data-URL prefix."),
+      base64: z.string().min(1).max(16_777_216).describe("Raw base64 image data, without a data-URL prefix."),
     })
     .strict(),
   z.string().url().describe("Shorthand for a public HTTP(S) image URL."),
@@ -60,11 +53,7 @@ const svgSource = z.union([
   z.object({ url: z.string().url().describe("Public HTTP(S) SVG URL.") }).strict(),
   z
     .object({
-      base64: z
-        .string()
-        .min(1)
-        .max(1_066_668)
-        .describe("Raw base64 SVG markup, without a data-URL prefix."),
+      base64: z.string().min(1).max(1_066_668).describe("Raw base64 SVG markup, without a data-URL prefix."),
     })
     .strict(),
 ]);
@@ -118,9 +107,7 @@ export const editSvgSchema = {
     .max(200_000)
     .optional()
     .describe("Inline SVG markup. Provide exactly one of svg or svg_source."),
-  svg_source: svgSource
-    .optional()
-    .describe("Remote or base64 SVG. Provide exactly one of svg or svg_source."),
+  svg_source: svgSource.optional().describe("Remote or base64 SVG. Provide exactly one of svg or svg_source."),
   reference_images: z.array(imageReference).max(4).nullable().optional(),
   settings: editSettings,
   max_review_steps: z.number().int().min(0).max(5).optional(),

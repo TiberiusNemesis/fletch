@@ -6,7 +6,7 @@ A stdio MCP server for the QuiverAI API, authenticated with an API key. Human do
 
 ```sh
 bun install        # Bun is the package manager and runtime, never npm
-bun run check      # lint + typecheck + tests, same as CI
+bun run check      # biome (lint + format) + typecheck + tests, same as CI
 bun test           # tests only (bun:test)
 bun start          # run the server on stdio (needs QUIVERAI_API_KEY)
 bun run check:api  # live, free catalog read; needs a real key, so skip it when there isn't one

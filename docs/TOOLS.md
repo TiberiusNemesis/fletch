@@ -1,15 +1,15 @@
 # Tools
 
-| MCP tool | QuiverAI endpoint | What it does | Costs money? |
-| --- | --- | --- | --- |
-| `list_models` | `GET /v1/models` | Model IDs, operations, sampling support, and current billing. | No |
-| `get_model` | `GET /v1/models/{model}` | One model's capabilities and billing. | No |
-| `generate_svg` | `POST /v1/svgs/generations` | SVGs from text and optional reference images. | Yes |
-| `vectorize_svg` | `POST /v1/svgs/vectorizations` | Turns a URL or base64 image into SVG. | Yes |
-| `edit_svg` | `POST /v1/svgs/edits` | Edits inline, remote, or base64 SVG. | Yes |
-| `animate_svg` | `POST /v1/svgs/animations` | Animates a remote or base64 SVG. | Yes |
-| `create_open_response` | `POST /v1/responses` | Advanced, stateless Open Responses requests and tool loops. | Yes |
-| `get_organization_balance` | `GET /v1/organization/balance` | The org's API balance (needs an admin key). | No |
+| MCP tool                   | QuiverAI endpoint              | What it does                                                  | Costs money? |
+| -------------------------- | ------------------------------ | ------------------------------------------------------------- | ------------ |
+| `list_models`              | `GET /v1/models`               | Model IDs, operations, sampling support, and current billing. | No           |
+| `get_model`                | `GET /v1/models/{model}`       | One model's capabilities and billing.                         | No           |
+| `generate_svg`             | `POST /v1/svgs/generations`    | SVGs from text and optional reference images.                 | Yes          |
+| `vectorize_svg`            | `POST /v1/svgs/vectorizations` | Turns a URL or base64 image into SVG.                         | Yes          |
+| `edit_svg`                 | `POST /v1/svgs/edits`          | Edits inline, remote, or base64 SVG.                          | Yes          |
+| `animate_svg`              | `POST /v1/svgs/animations`     | Animates a remote or base64 SVG.                              | Yes          |
+| `create_open_response`     | `POST /v1/responses`           | Advanced, stateless Open Responses requests and tool loops.   | Yes          |
+| `get_organization_balance` | `GET /v1/organization/balance` | The org's API balance (needs an admin key).                   | No           |
 
 Paid calls bill the organization's prepaid API Platform balance. Check `billing` in `list_models` first.
 
