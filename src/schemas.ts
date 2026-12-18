@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const model = z.string().min(1).describe("Model ID returned by list_models, for example arrow-2.");
+const model = z.string().trim().min(1).describe("Model ID returned by list_models, for example arrow-2.");
 const reasoningEffort = z.enum(["low", "medium", "high", "xhigh"]);
 const prompt = z.string().min(1).max(10_000);
 const maxOutputTokens = z.number().int().min(1).max(65_536);
@@ -39,21 +39,24 @@ const viewBox = z.object({
 
 const attributes = z.object({ viewBox: viewBox.nullable().optional() }).nullable().optional();
 
+const httpUrl = z.url({ protocol: /^https?$/, error: "Provide an HTTP or HTTPS URL." });
+const rawBase64 = z.base64({ error: "Provide raw base64 without a data URL prefix." }).min(1);
+
 const imageReference = z.union([
-  z.object({ url: z.string().url().describe("Public HTTP(S) image URL.") }).strict(),
+  z.object({ url: httpUrl.describe("Public HTTP(S) image URL.") }).strict(),
   z
     .object({
-      base64: z.string().min(1).max(16_777_216).describe("Raw base64 image data, without a data-URL prefix."),
+      base64: rawBase64.max(16_777_216).describe("Raw base64 image data, without a data-URL prefix."),
     })
     .strict(),
-  z.string().url().describe("Shorthand for a public HTTP(S) image URL."),
+  httpUrl.describe("Shorthand for a public HTTP(S) image URL."),
 ]);
 
 const svgSource = z.union([
-  z.object({ url: z.string().url().describe("Public HTTP(S) SVG URL.") }).strict(),
+  z.object({ url: httpUrl.describe("Public HTTP(S) SVG URL.") }).strict(),
   z
     .object({
-      base64: z.string().min(1).max(1_066_668).describe("Raw base64 SVG markup, without a data-URL prefix."),
+      base64: rawBase64.max(1_066_668).describe("Raw base64 SVG markup, without a data-URL prefix."),
     })
     .strict(),
 ]);
@@ -125,7 +128,7 @@ export const animateSvgSchema = {
 
 export const createOpenResponseSchema = {
   request: z
-    .record(z.string(), z.unknown())
+    .looseObject({ model })
     .describe(
       "Open Responses request object. Must include model and normally input. May include tools and tool_choice. The server forces stream:false and store:false; replay prior input/output items to continue a tool loop.",
     ),

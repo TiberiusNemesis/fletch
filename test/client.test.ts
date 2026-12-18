@@ -4,14 +4,17 @@ import { jsonResponse, rejection } from "./helpers.ts";
 
 type Captured = { input: string; init: RequestInit & { headers: Record<string, string> } };
 
-function capturingClient(response: () => Response, options: { baseUrl?: string } = {}) {
+function capturingClient(
+  response: (init: Captured["init"]) => Response,
+  options: { baseUrl?: string; timeoutMs?: number } = {},
+) {
   const captured: Captured[] = [];
   const client = new QuiverClient({
     apiKey: "test-secret",
     ...options,
     fetchImpl: (async (input: string, init: Captured["init"]) => {
       captured.push({ input, init });
-      return response();
+      return response(init);
     }) as unknown as typeof fetch,
   });
   return { client, captured };
@@ -70,6 +73,19 @@ test("client exposes structured API errors and redacts the key", async () => {
   expect(JSON.stringify(error)).not.toContain("test-secret");
 });
 
+test("client redacts nested fields and headers on successful responses", async () => {
+  const { client } = capturingClient(() =>
+    jsonResponse(
+      { data: [{ id: "arrow-2", note: "Echo test-secret", "test-secret": "sensitive field" }] },
+      { headers: { "x-trace-id": "test-secret" } },
+    ),
+  );
+  expect(await client.listModels()).toEqual({
+    data: { data: [{ id: "arrow-2", note: "Echo [REDACTED]" }] },
+    metadata: { trace_id: "[REDACTED]" },
+  });
+});
+
 test("client includes Retry-After in rate-limit errors", async () => {
   const { client } = capturingClient(() =>
     jsonResponse(
@@ -91,3 +107,41 @@ test("client rejects invalid successful responses", async () => {
   expect(error).toBeInstanceOf(QuiverApiError);
   expect((error as QuiverApiError).details.code).toBe("invalid_response");
 });
+
+test("client reports a dropped response body without retrying a paid request", async () => {
+  const { client, captured } = capturingClient(() => {
+    const response = jsonResponse({});
+    response.text = async () => {
+      throw new Error("Disconnected test-secret");
+    };
+    return response;
+  });
+  const error = await rejection(client.generateSvg({ model: "arrow-2", prompt: "A compass" }));
+  expect(error).toBeInstanceOf(QuiverApiError);
+  expect(error).toMatchObject({ details: { code: "network_error" } });
+  expect(JSON.stringify(error)).not.toContain("test-secret");
+  expect(captured).toHaveLength(1);
+});
+
+for (const code of ["request_timeout", "request_cancelled"]) {
+  test(`client preserves ${code} while reading the response body`, async () => {
+    const controller = new AbortController();
+    const { client } = capturingClient(
+      ({ signal }) => {
+        const response = jsonResponse({});
+        response.text = () =>
+          new Promise<string>((_, reject) => {
+            if (!signal) throw new Error("Missing abort signal");
+            signal.throwIfAborted();
+            signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+            if (code === "request_cancelled") controller.abort();
+          });
+        return response;
+      },
+      { timeoutMs: code === "request_timeout" ? 10 : 1000 },
+    );
+    const error = await rejection(client.listModels(controller.signal));
+    expect(error).toBeInstanceOf(QuiverApiError);
+    expect(error).toMatchObject({ details: { code } });
+  });
+}

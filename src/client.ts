@@ -46,10 +46,6 @@ export interface QuiverClientOptions {
 
 type RequestBody = Record<string, unknown>;
 
-function optionalHeader(headers: Headers, name: string): string | undefined {
-  return headers.get(name) ?? undefined;
-}
-
 function optionalNumberHeader(headers: Headers, name: string): number | undefined {
   const value = headers.get(name);
   if (value === null) return undefined;
@@ -139,6 +135,7 @@ export class QuiverClient {
     const signal = options.signal ? AbortSignal.any([options.signal, timeoutSignal]) : timeoutSignal;
 
     let response: Response;
+    let responseText: string;
     try {
       response = await this.#fetch(`${this.#baseUrl}${path}`, {
         method: options.method,
@@ -153,14 +150,15 @@ export class QuiverClient {
         redirect: "error",
         signal,
       });
+      responseText = await response.text();
     } catch (error) {
-      const timedOut = timeoutSignal.aborted && !options.signal?.aborted;
-      const cancelled = options.signal?.aborted ?? false;
+      const timedOut = timeoutSignal.aborted && signal.reason === timeoutSignal.reason;
+      const cancelled = signal.aborted && !timedOut;
       const message = timedOut
         ? `QuiverAI request timed out after ${this.#timeoutMs} ms.`
         : cancelled
           ? "QuiverAI request was cancelled."
-          : `Could not connect to QuiverAI: ${error instanceof Error ? error.message : String(error)}`;
+          : `QuiverAI network error: ${error instanceof Error ? error.message : String(error)}`;
       throw new QuiverApiError(
         {
           code: timedOut ? "request_timeout" : cancelled ? "request_cancelled" : "network_error",
@@ -170,19 +168,24 @@ export class QuiverClient {
       );
     }
 
-    const responseText = await response.text();
     let responseBody: unknown;
     if (responseText) {
       try {
-        responseBody = JSON.parse(responseText);
+        responseBody = JSON.parse(responseText, (key, value: unknown) => {
+          if (key.includes(this.#apiKey)) return undefined;
+          return typeof value === "string" ? this.#redact(value) : value;
+        });
       } catch {
         responseBody = undefined;
       }
     }
 
+    const header = (name: string) => {
+      const value = response.headers.get(name);
+      return value === null ? undefined : this.#redact(value);
+    };
     const requestId =
-      (isRecord(responseBody) ? stringField(responseBody, "request_id") : undefined) ??
-      optionalHeader(response.headers, "x-request-id");
+      (isRecord(responseBody) ? stringField(responseBody, "request_id") : undefined) ?? header("x-request-id");
 
     if (!response.ok) {
       const envelope = isRecord(responseBody) ? responseBody : {};
@@ -192,7 +195,7 @@ export class QuiverClient {
       const error = new QuiverApiError({
         status: response.status,
         code: stringField(envelope, "code") ?? "http_error",
-        message: this.#redact(stringField(envelope, "message") ?? fallbackMessage),
+        message: stringField(envelope, "message") ?? this.#redact(fallbackMessage),
         ...(requestId ? { request_id: requestId } : {}),
         ...(param ? { param } : {}),
         ...(retryAfter !== undefined ? { retry_after: retryAfter } : {}),
@@ -209,8 +212,8 @@ export class QuiverClient {
       });
     }
 
-    const responseTraceId = optionalHeader(response.headers, "x-trace-id");
-    const environment = optionalHeader(response.headers, "x-quiverai-environment");
+    const responseTraceId = header("x-trace-id");
+    const environment = header("x-quiverai-environment");
     const metadata: QuiverResponseMetadata = {
       ...(requestId ? { request_id: requestId } : {}),
       ...(responseTraceId ? { trace_id: responseTraceId } : {}),
@@ -221,6 +224,6 @@ export class QuiverClient {
   }
 
   #redact(value: string): string {
-    return value.split(this.#apiKey).join("[REDACTED]");
+    return value.replaceAll(this.#apiKey, "[REDACTED]");
   }
 }
