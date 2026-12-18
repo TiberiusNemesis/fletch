@@ -14,7 +14,9 @@ beforeAll(() => {
     port: 0,
     hostname: "127.0.0.1",
     fetch(request) {
-      seen.push({ path: new URL(request.url).pathname, auth: request.headers.get("authorization") });
+      const path = new URL(request.url).pathname;
+      seen.push({ path, auth: request.headers.get("authorization") });
+      if (path === "/v1/organization/balance") return jsonResponse({ balance: 42 });
       return jsonResponse({ object: "list", data: [{ id: "arrow-2" }] });
     },
   });
@@ -32,7 +34,11 @@ test("the server speaks MCP over stdio under Bun", async () => {
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [entry],
-    env: serverEnv({ QUIVERAI_API_KEY: "stdio-test-key", QUIVERAI_BASE_URL: `${fakeApi.url.origin}/v1` }),
+    env: serverEnv({
+      QUIVERAI_API_KEY: "stdio-test-key",
+      QUIVERAI_ADMIN_API_KEY: "stdio-admin-test-key",
+      QUIVERAI_BASE_URL: `${fakeApi.url.origin}/v1`,
+    }),
     stderr: "pipe",
   });
   const client = new Client({ name: "stdio-test", version: "1.0.0" });
@@ -45,7 +51,12 @@ test("the server speaks MCP over stdio under Bun", async () => {
     const result = await client.callTool({ name: "list_models", arguments: {} });
     expect(result.isError).toBeUndefined();
     expect(result.structuredContent).toMatchObject({ data: [{ id: "arrow-2" }] });
-    expect(seen).toContainEqual({ path: "/v1/models", auth: "Bearer stdio-test-key" });
+    const balance = await client.callTool({ name: "get_organization_balance", arguments: {} });
+    expect(balance.structuredContent).toMatchObject({ balance: 42 });
+    expect(seen).toEqual([
+      { path: "/v1/models", auth: "Bearer stdio-test-key" },
+      { path: "/v1/organization/balance", auth: "Bearer stdio-admin-test-key" },
+    ]);
   } finally {
     await client.close();
   }
