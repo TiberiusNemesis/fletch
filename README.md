@@ -1,25 +1,35 @@
-<p align="center"><img src=".github/assets/banner.svg" alt="fletch" width="100%"></p>
+<p align="center"><img src=".github/assets/banner.svg" alt="fletch — QuiverAI’s API as an MCP server" width="100%"></p>
 
-# fletch
+[![CI](https://github.com/TiberiusNemesis/fletch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TiberiusNemesis/fletch/actions/workflows/ci.yml) · [Setup](docs/SETUP.md) · [All eight tools](docs/TOOLS.md) · [Contributing](AGENTS.md) · [Release notes](CHANGELOG.md) · [MIT](LICENSE)
 
-A local MCP server that lets your agents call the [QuiverAI API](https://docs.quiver.ai/api-reference/introduction) to generate, vectorize, edit, and animate SVGs.
+**fletch lets your agent generate, vectorize, edit, and animate SVGs through [QuiverAI](https://docs.quiver.ai/api-reference/introduction).** It runs locally as an MCP server over stdio. Your agent gets the SVG markup back in `data[].svg`, ready to save in your project.
 
-- **For humans:** [setup](docs/SETUP.md) and [tools](docs/TOOLS.md)
-- **For agents:** [`AGENTS.md`](AGENTS.md)
+## What a tool call looks like
 
-Heads up: this isn't QuiverAI's hosted App MCP. fletch talks to the API Platform with your `QUIVERAI_API_KEY`, so paid calls come out of your org's **prepaid API balance**, not your App subscription.
+<img align="right" src="assets/icon.svg" alt="A white arrow pointing northeast on a blue square" width="86">
+
+> Draw a white arrow pointing northeast on a rounded blue square.
+
+Your agent will call `generate_svg` and return something like this [fletch icon](assets/icon.svg).
 
 ## Install
 
-You need [Bun](https://bun.sh) 1.4 or newer and a QuiverAI API key in `QUIVERAI_API_KEY`.
+Install [Bun](https://bun.sh) 1.4 or newer, then clone and check the project.
 
 ```sh
-git clone git@github.com:TiberiusNemesis/fletch.git
+git clone https://github.com/TiberiusNemesis/fletch.git
 cd fletch
-bun install
+bun install --frozen-lockfile
+bun run check
 ```
 
-## Hook it up to your MCP client
+`bun run check` runs lint, type checking, and tests without an API key.
+
+## Connect your agent
+
+fletch uses the QuiverAI API Platform. Paid calls use your organization's prepaid API balance, separate from your App subscription.
+
+Set `QUIVERAI_API_KEY` in the environment that launches your MCP client. Keep the key out of your config. If your client inherits that environment and can find Bun, add this entry with the absolute path to your checkout.
 
 ```json
 {
@@ -32,8 +42,10 @@ bun install
 }
 ```
 
-On macOS, desktop clients usually don't see your shell's env vars. [SETUP.md](docs/SETUP.md#macos-load-the-key-from-zshenv) has the zsh version that loads the key for you. Never put the key in the config.
+For macOS desktop clients, VS Code, and optional admin credentials, see the [setup guide](docs/SETUP.md).
 
-## Use it
+Start with a free catalog read.
 
-Ask your agent something like: "List my QuiverAI models, then use `generate_svg` with `arrow-2` to make a minimal blue compass icon."
+> List the available QuiverAI models, their SVG operations, and their prices. Stop before generating anything.
+
+When you're ready to spend credits, choose a supported model and ask your agent to generate an SVG. The [tool guide](docs/TOOLS.md) covers inputs, results, and errors.

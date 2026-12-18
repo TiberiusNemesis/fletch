@@ -23,7 +23,9 @@ Call `list_models` before any paid operation. Seeing a model in the catalog does
 
 ## Input formats
 
-Image references take any of these forms:
+For images and SVGs, use an HTTP or HTTPS URL or raw base64 with standard padding. Remove any `data:…;base64,` prefix. fletch checks these formats before sending the request.
+
+Image references accept three forms.
 
 ```json
 "https://example.com/reference.png"
@@ -34,18 +36,22 @@ Image references take any of these forms:
 ```
 
 ```json
-{ "base64": "<raw-base64-without-data-url-prefix>" }
+{ "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=" }
 ```
 
-SVG sources take `{ "url": "https://example.com/source.svg" }` or `{ "base64": "..." }`. `edit_svg` also accepts inline `svg` markup and needs exactly one of `svg` or `svg_source`. It rejects anything else before making a paid request.
+SVG sources take `{ "url": "https://example.com/source.svg" }` or `{ "base64": "PHN2Zy8+" }`. `edit_svg` also accepts inline `svg` markup and needs exactly one of `svg` or `svg_source`. It rejects anything else before making a paid request.
 
 ## Open Responses
 
-`create_open_response` takes a complete request under `request`, forces `stream: false` and `store: false`, and passes QuiverAI's response back unchanged, apart from adding `_quiver` metadata. QuiverAI doesn't execute the function or custom tools you declare. To continue a tool loop, replay the earlier input and output items and add `function_call_output` items in the next request. QuiverAI's [Responses migration guide](https://docs.quiver.ai/developers/guides/migrate-to-responses) explains how.
+`create_open_response` takes a complete request under `request`. It requires a nonblank `request.model`, forces `stream: false` and `store: false`, and forwards other request fields, including custom tools.
+
+QuiverAI doesn't execute the function or custom tools you declare. To continue a tool loop, replay the earlier input and output items and add `function_call_output` items in the next request. QuiverAI's [Responses migration guide](https://docs.quiver.ai/developers/guides/migrate-to-responses) explains how.
 
 ## Errors
 
-A failed tool returns structured JSON with `status`, `code`, and `message`, plus `request_id`, `param`, and `retry_after` when QuiverAI sends them. API errors come back as tool errors (`isError: true`), never as MCP protocol failures.
+Inputs that fail local validation return a tool error (`isError: true`) before fletch calls QuiverAI. API errors include a structured `error` object with `status`, `code`, and `message`, plus `request_id`, `param`, and `retry_after` when available.
+
+Transport failures use `request_timeout`, `request_cancelled`, or `network_error`, including interruptions while reading the response body. A paid operation may have reached QuiverAI even if the response was lost. fletch never retries it automatically.
 
 ## Example requests
 

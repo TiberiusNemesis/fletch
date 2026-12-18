@@ -11,7 +11,7 @@ Don't put the real key in this repo or in a committed MCP config.
 ## Install and check
 
 ```sh
-bun install
+bun install --frozen-lockfile
 bun run check
 ```
 
